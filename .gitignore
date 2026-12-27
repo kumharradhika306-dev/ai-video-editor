@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Env files (keep the .example)
+.env
+!.env.example
+
+# Build output
+dist/
+
+# Shared storage: keep the folders, ignore the media inside them
+storage/*/*
+!storage/*/.gitkeep
+
+# OS / editor
+.DS_Store
+.vscode/
