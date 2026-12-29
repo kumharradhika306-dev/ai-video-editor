@@ -1,40 +1,43 @@
-import { useBackendStatus } from '../hooks/useBackendStatus.js';
+import { useNavigate, Link } from 'react-router-dom';
+import UploadBox from '../components/UploadBox.jsx';
 
-// Full class names are written out so Tailwind can find them when it scans the source.
-// Building names like `bg-${color}-400` would NOT work.
-const STATUS_UI = {
-  checking: { dot: 'bg-yellow-400 animate-pulse', label: 'Checking backend...' },
-  connected: { dot: 'bg-green-400', label: 'Backend connected' },
-  error: { dot: 'bg-red-500', label: 'Backend unreachable' },
-};
+const FEATURES = [
+  { icon: '💬', title: 'AI subtitles', text: 'Whisper transcribes your video with accurate timestamps. Edit every line.' },
+  { icon: '✂️', title: 'Background removal', text: 'Remove or replace the background of any clip, no green screen.' },
+  { icon: '🎙️', title: 'Script to video', text: 'Turn text into narrated video with natural AI voices.' },
+  { icon: '🎨', title: 'Style and export', text: 'Pick fonts, colors and position, then burn subtitles into an MP4.' },
+];
 
 export default function Home() {
-  const { status, data, recheck } = useBackendStatus();
-  const ui = STATUS_UI[status];
-
+  const nav = useNavigate();
   return (
-    <section>
-      <h1 className="text-3xl font-bold">Edit videos with AI</h1>
-      <p className="mt-2 max-w-xl text-slate-400">
-        Auto-subtitles, background removal and text-to-speech. Upload features come next.
-      </p>
+    <div className="space-y-16">
+      <section className="mx-auto max-w-3xl pt-8 text-center">
+        <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl">
+          Edit videos at the speed of{' '}
+          <span className="bg-linear-to-r from-brand-400 to-accent bg-clip-text text-transparent">AI</span>
+        </h1>
+        <p className="mt-4 text-lg text-slate-400">
+          Vevo adds subtitles, removes backgrounds and turns scripts into video. Free and open source.
+        </p>
+      </section>
 
-      <div className="mt-8 inline-flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-5 py-3">
-        <span className={`h-3 w-3 rounded-full ${ui.dot}`} />
-        <span className="font-medium">{ui.label}</span>
+      <section className="mx-auto max-w-2xl space-y-3">
+        <UploadBox onUploaded={({ videoId, url }) => nav(`/editor/${videoId}`, { state: { url } })} />
+        <p className="text-center text-sm text-slate-500">
+          or <Link to="/script-to-video" className="text-brand-400 hover:underline">create a video from a script</Link>
+        </p>
+      </section>
 
-        {status === 'connected' && (
-          <span className="text-sm text-slate-500">uptime {data.uptimeSeconds}s</span>
-        )}
-        {status === 'error' && (
-          <button
-            onClick={recheck}
-            className="rounded-md bg-brand-500 px-3 py-1 text-sm font-medium hover:bg-brand-600"
-          >
-            Retry
-          </button>
-        )}
-      </div>
-    </section>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {FEATURES.map((f) => (
+          <div key={f.title} className="card">
+            <div className="text-2xl">{f.icon}</div>
+            <h3 className="mt-3 font-semibold">{f.title}</h3>
+            <p className="mt-1 text-sm text-slate-400">{f.text}</p>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }
